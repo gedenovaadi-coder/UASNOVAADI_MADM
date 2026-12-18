@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPK MADM - Metode SAW dan VIKOR</title>
+    <style>
+      :root {
+        --blue: #2563eb;
+        --blue-dark: #1d4ed8;
+        --blue-soft: #eff6ff;
+        --ink: #172033;
+        --muted: #64748b;
+        --line: #dbe4f0;
+        --bg: #f5f8fc;
+        --white: #ffffff;
+        --green: #15803d;
+        --red: #b91c1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 14px;
+      }
+
+      .wrap {
+        width: min(1120px, 94%);
+        margin: 0 auto;
+      }
+
+      header {
+        background: var(--white);
+        border-bottom: 1px solid var(--line);
+        padding: 28px 0;
+      }
+
+      header .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 58px;
+        height: 58px;
+        display: block;
+        border-radius: 12px;
+        flex-shrink: 0;
+      }
+
+      h1 {
+        font-size: clamp(22px, 4vw, 30px);
+        margin: 0 0 6px;
+        color: #10234b;
+      }
+
+      header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .tag {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue);
+        background: var(--blue-soft);
+        padding: 8px 14px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      main {
+        padding: 24px 0 50px;
+      }
+
+      .card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 14px rgba(30, 64, 120, 0.035);
+      }
+
+      .heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 7px;
+      }
+
+      .step {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-radius: 9px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      h2 {
+        font-size: 18px;
+        margin: 0;
+        color: #172b50;
+      }
+
+      .desc {
+        color: var(--muted);
+        margin: 0 0 17px 41px;
+        line-height: 1.55;
+      }
+
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 11px;
+        border: 1px solid #cbd8e8;
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--ink);
+        font: inherit;
+      }
+
+      input:focus,
+      select:focus {
+        outline: 2px solid #bfdbfe;
+        border-color: var(--blue);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+      }
+
+      th,
+      td {
+        padding: 11px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: center;
+      }
+
+      th {
+        background: #f1f6fd;
+        color: #29466f;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+      }
+
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+
+      td input {
+        min-width: 78px;
+        text-align: center;
+      }
+
+      td .name-input {
+        text-align: left;
+        min-width: 130px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        filter: brightness(0.97);
+      }
+
+      .primary {
+        background: var(--blue);
+        color: var(--white);
+      }
+
+      .secondary {
+        background: var(--blue-soft);
+        color: var(--blue-dark);
+      }
+
+      .light {
+        background: #f1f5f9;
+        color: #334155;
+      }
+
+      .status {
+        font-size: 13px;
+        margin-top: 10px;
+        color: var(--muted);
+      }
+
+      .ok {
+        color: var(--green);
+        font-weight: 700;
+      }
+
+      .error {
+        color: var(--red);
+        font-weight: 700;
+      }
+
+      .formula {
+        padding: 14px 16px;
+        border: 1px solid #dbeafe;
+        background: #f7faff;
+        border-radius: 9px;
+        color: #24436f;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .formula-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 17px;
+      }
+
+      .formula-label {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue-dark);
+        background: var(--blue-soft);
+        padding: 4px 9px;
+        border-radius: 6px;
+      }
+
+      .frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        line-height: 1.2;
+      }
+
+      .frac .num {
+        border-bottom: 1.5px solid #24436f;
+        padding: 0 6px 2px;
+      }
+
+      .frac .den {
+        padding: 2px 6px 0;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .detail-box {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        background: #fafcff;
+      }
+
+      .detail-box h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #172b50;
+      }
+
+      .detail-box p {
+        margin: 5px 0;
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.5;
+      }
+
+      .results {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      .result {
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 15px;
+        background: var(--white);
+      }
+
+      .result small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .result strong {
+        font-size: 22px;
+        color: #1e40af;
+      }
+
+      .result.best {
+        border-color: #93c5fd;
+        background: var(--blue-soft);
+      }
+
+      .rank {
+        display: inline-grid;
+        place-items: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-weight: 800;
+      }
+
+      .rank.top {
+        background: var(--blue);
+        color: var(--white);
+      }
+
+      .track {
+        height: 8px;
+        background: #eaf0f8;
+        border-radius: 20px;
+        overflow: hidden;
+        min-width: 90px;
+      }
+
+      .bar {
+        height: 100%;
+        background: var(--blue);
+        border-radius: 20px;
+      }
+
+      .conclusion {
+        padding: 14px;
+        border-radius: 9px;
+        background: var(--blue-soft);
+        color: #1e40af;
+        font-weight: 700;
+        margin-top: 15px;
+      }
+
+      .vikor-accent {
+        color: #0f766e;
+        background: #ecfdf5;
+      }
+
+      .vikor-result strong {
+        color: #0f766e;
+      }
+
+      .vikor-best {
+        border-color: #6ee7b7;
+        background: #ecfdf5;
+      }
+
+      .method-note {
+        margin-top: 12px;
+        padding: 13px 15px;
+        border: 1px solid #cceee5;
+        border-radius: 9px;
+        background: #f0fdfa;
+        color: #115e59;
+        line-height: 1.55;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 0 0 28px;
+      }
+
+      /* Navigasi halaman model accordion / folding */
+      .page-fold .heading {
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0;
+      }
+      .page-fold .heading h2 {
+        flex: 1;
+      }
+      .fold-toggle {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        border: 1px solid var(--border, #dbe2ea);
+        border-radius: 10px;
+        background: var(--surface, #f8fafc);
+        color: var(--text, #334155);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          background 0.2s ease;
+      }
+      .page-fold.open .fold-toggle {
+        transform: rotate(180deg);
+      }
+      .page-fold .section-content {
+        padding-top: 18px;
+      }
+      .page-fold:not(.open) {
+        padding-bottom: 18px;
+      }
+      .page-fold:not(.open) .heading {
+        margin-bottom: 0;
+      }
+      .page-fold .heading:focus-visible {
+        outline: 3px solid #8b5cf6;
+        outline-offset: 5px;
+        border-radius: 8px;
+      }
+      .fold-hint {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 8px 0 0 46px;
+      }
+      .fold-toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 0 0 16px;
+      }
+      .fold-toolbar button {
+        border: 1px solid var(--border, #dbe2ea);
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: var(--surface, #fff);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .fold-toolbar button:hover {
+        background: #f1edff;
+      }
+
+      /* Tampilan cetak: seluruh langkah dan hasil selalu dicetak */
+      .print-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin: 0 0 16px;
+      }
+      .print-btn {
+        background: #0f766e;
+        color: #fff;
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        body {
+          background: #fff !important;
+          color: #111827 !important;
+          font-size: 10pt;
+        }
+        .wrap {
+          width: 100%;
+          max-width: none;
+        }
+        header {
+          padding: 0 0 12px;
+          border-bottom: 2px solid #334155;
+        }
+        header .wrap {
+          flex-direction: row;
+          align-items: center;
+        }
+        main {
+          padding: 12px 0;
+        }
+        .fold-toolbar,
+        .print-toolbar,
+        .fold-toggle,
+        .actions,
+        footer {
+          display: none !important;
+        }
+        .card,
+        .page-fold {
+          display: block !important;
+          break-inside: avoid-page;
+          page-break-inside: avoid;
+          box-shadow: none !important;
+          border: 1px solid #cbd5e1;
+          margin-bottom: 10px;
+          padding: 12px;
+        }
+        .section-content,
+        .section-content[hidden] {
+          display: block !important;
+          visibility: visible !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        table {
+          min-width: 0 !important;
+          width: 100% !important;
+          font-size: 9pt;
+        }
+        th,
+        td {
+          padding: 6px 5px;
+        }
+        .table-wrap {
+          overflow: visible !important;
+        }
+        input,
+        select {
+          border: 0 !important;
+          padding: 2px !important;
+          background: transparent !important;
+          color: #111827 !important;
+          appearance: none;
+          -webkit-appearance: none;
+        }
+        .track {
+          border: 1px solid #94a3b8;
+        }
+        .conclusion,
+        .method-note,
+        .formula,
+        .detail-box,
+        .result {
+          break-inside: avoid;
+        }
+      }
+
+      @media (max-width: 720px) {
+        header .wrap {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .grid3,
+        .detail-grid,
+        .results {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 16px;
+        }
+        .desc {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <!-- Logo VA sesuai gambar -->
+          <img
+            class="brand-logo"
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='24' fill='%23000000'/%3E%3Cpolygon points='34,69 88,69 75,92 67,92 84,121 104,69 124,69 91,132 71,132' fill='%23ffffff'/%3E%3Cpolygon points='104,69 124,69 164,132 111,132 123,110 135,110 131,103 122,103 129,91 119,91' fill='%23fab800'/%3E%3C/svg%3E"
+            alt="Logo VA"
+          />
+          <div>
+            <h1>Sistem Pendukung Keputusan</h1>
+            <p>Metode MADM — SAW dan VIKOR dengan data yang saling terhubung</p>
+          </div>
+        </div>
+        <span class="tag">HTML Only • SAW + VIKOR</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="fold-toolbar" aria-label="Kontrol tampilan halaman">
+        <button type="button" id="showAllPages">Tampilkan Semua Halaman</button>
+        <button type="button" id="foldAllPages">Kecilkan Semua Halaman</button>
+      </div>
+      <div class="print-toolbar">
+        <button type="button" class="print-btn" id="printResults">
+          Cetak / Simpan Hasil PDF
+        </button>
+      </div>
+      <!-- Langkah 1 -->
+      <section class="card">
+        <div class="heading">
+          <span class="step">1</span>
+          <h2>Identitas Alternatif dan Kriteria</h2>
+        </div>
+        <p class="desc">
+          Sesuaikan nama alternatif dan kriteria sesuai kasus yang diuji. Bawaan
+          menggunakan contoh pemilihan smartphone (HP A, HP B, HP C) dengan
+          kriteria Kamera, Baterai, dan Layar.
+        </p>
+        <div class="grid3">
+          <div class="field">
+            <label for="alt0">Nama Alternatif 1</label>
+            <input id="alt0" value="HP A" />
+          </div>
+          <div class="field">
+            <label for="alt1">Nama Alternatif 2</label>
+            <input id="alt1" value="HP B" />
+          </div>
+          <div class="field">
+            <label for="alt2">Nama Alternatif 3</label>
+            <input id="alt2" value="HP C" />
+          </div>
+        </div>
+        <div style="height: 14px"></div>
+        <div class="grid3">
+          <div class="field">
+            <label for="crit0">Nama Kriteria 1 (C₁)</label>
+            <input id="crit0" value="Kamera" />
+          </div>
+          <div class="field">
+            <label for="crit1">Nama Kriteria 2 (C₂)</label>
+            <input id="crit1" value="Baterai" />
+          </div>
+          <div class="field">
+            <label for="crit2">Nama Kriteria 3 (C₃)</label>
+            <input id="crit2" value="Layar" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Langkah 2 -->
+      <section class="card">
+        <div class="heading">
+          <span class="step">2</span>
+          <h2>Bobot dan Atribut Kriteria</h2>
+        </div>
+        <p class="desc">
+          Total bobot harus bernilai tepat 1,00. Pilih <b>Benefit</b> jika nilai
+          semakin besar semakin baik, atau <b>Cost</b> jika nilai semakin kecil
+          semakin baik.
+        </p>
+        <div class="grid3">
+          <div class="field">
+            <label id="weightLabel0" for="w0">Bobot Kamera (w₁)</label>
+            <input
+              id="w0"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.4"
+            />
+            <select id="type0">
+              <option value="benefit" selected>Benefit</option>
+              <option value="cost">Cost</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="weightLabel1" for="w1">Bobot Baterai (w₂)</label>
+            <input
+              id="w1"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.3"
+            />
+            <select id="type1">
+              <option value="benefit" selected>Benefit</option>
+              <option value="cost">Cost</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="weightLabel2" for="w2">Bobot Layar (w₃)</label>
+            <input
+              id="w2"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.3"
+            />
+            <select id="type2">
+              <option value="benefit" selected>Benefit</option>
+              <option value="cost">Cost</option>
+            </select>
+          </div>
+        </div>
+        <div class="status">
+          Total bobot: <b id="weightTotal">1,00</b> —
+          <span id="weightStatus" class="ok">Bobot sudah sesuai.</span>
+        </div>
+      </section>
+
+      <!-- Langkah 3 -->
+      <section class="card">
+        <div class="heading">
+          <span class="step">3</span>
+          <h2>Matriks Keputusan (xᵢⱼ)</h2>
+        </div>
+        <p class="desc">
+          Masukkan nilai setiap alternatif pada masing-masing kriteria, lalu
+          klik
+          <b>Hitung SAW</b> untuk menampilkan hasil perhitungan dan perankingan.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternatif</th>
+                <th id="head0">Kamera</th>
+                <th id="head1">Baterai</th>
+                <th id="head2">Layar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <input
+                    class="name-input"
+                    id="rowname0"
+                    value="HP A"
+                    aria-label="Nama alternatif 1"
+                  />
+                </td>
+                <td>
+                  <input id="a00" type="number" min="0" step="any" value="8" />
+                </td>
+                <td>
+                  <input id="a01" type="number" min="0" step="any" value="7" />
+                </td>
+                <td>
+                  <input id="a02" type="number" min="0" step="any" value="9" />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <input
+                    class="name-input"
+                    id="rowname1"
+                    value="HP B"
+                    aria-label="Nama alternatif 2"
+                  />
+                </td>
+                <td>
+                  <input id="a10" type="number" min="0" step="any" value="7" />
+                </td>
+                <td>
+                  <input id="a11" type="number" min="0" step="any" value="9" />
+                </td>
+                <td>
+                  <input id="a12" type="number" min="0" step="any" value="8" />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <input
+                    class="name-input"
+                    id="rowname2"
+                    value="HP C"
+                    aria-label="Nama alternatif 3"
+                  />
+                </td>
+                <td>
+                  <input id="a20" type="number" min="0" step="any" value="9" />
+                </td>
+                <td>
+                  <input id="a21" type="number" min="0" step="any" value="6" />
+                </td>
+                <td>
+                  <input id="a22" type="number" min="0" step="any" value="7" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="primary" id="calculateBtn" type="button">
+            Hitung SAW &amp; VIKOR
+          </button>
+          <button class="light" id="resetBtn" type="button">
+            Reset Contoh Soal
+          </button>
+        </div>
+        <p id="error" class="status error" role="alert"></p>
+      </section>
+
+      <!-- Langkah 4 -->
+      <section class="card">
+        <div class="heading">
+          <span class="step">4</span>
+          <h2>Normalisasi Matriks Keputusan</h2>
+        </div>
+        <p class="desc">
+          Normalisasi dilakukan agar semua kriteria memiliki skala yang setara
+          menggunakan nilai maksimum pada setiap kriteria.
+        </p>
+        <div class="formula">
+          <div class="formula-item">
+            <span class="formula-label">Benefit</span>
+            <span
+              ><i>x</i>'<sub><i>ij</i></sub> =</span
+            >
+            <span class="frac">
+              <span class="num"
+                ><i>x</i><sub><i>ij</i></sub></span
+              >
+              <span class="den"
+                >max(<i>x</i><sub><i>ij</i></sub
+                >)</span
+              >
+            </span>
+          </div>
+          <div class="formula-item">
+            <span class="formula-label">Cost</span>
+            <span
+              ><i>x</i>'<sub><i>ij</i></sub> =</span
+            >
+            <span class="frac">
+              <span class="num"
+                >min(<i>x</i><sub><i>ij</i></sub
+                >)</span
+              >
+              <span class="den"
+                ><i>x</i><sub><i>ij</i></sub></span
+              >
+            </span>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 14px">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternatif</th>
+                <th id="normHead0">Kamera (x')</th>
+                <th id="normHead1">Baterai (x')</th>
+                <th id="normHead2">Layar (x')</th>
+              </tr>
+            </thead>
+            <tbody id="normBody">
+              <tr>
+                <td colspan="4" style="color: var(--muted)">
+                  Klik tombol <b>Hitung SAW</b> untuk melihat hasil normalisasi.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="detail-grid" id="normDetails"></div>
+      </section>
+
+      <!-- Langkah 5 -->
+      <section class="card">
+        <div class="heading">
+          <span class="step">5</span>
+          <h2>Perhitungan Nilai Akhir SAW dan Perankingan</h2>
+        </div>
+        <p class="desc">
+          Nilai preferensi akhir (Vᵢ) diperoleh dari penjumlahan terbobot antara
+          nilai ternormalisasi (x'ᵢⱼ) dan bobot kriteria (wⱼ).
+        </p>
+        <div class="formula">
+          <div class="formula-item">
+            <span class="formula-label">Penjumlahan Terbobot</span>
+            <span
+              ><i>V</i><sub><i>i</i></sub> = &Sigma; (<i>w</i
+              ><sub><i>j</i></sub> &times; <i>x</i>'<sub><i>ij</i></sub
+              >)</span
+            >
+          </div>
+        </div>
+
+        <div class="results" id="summaryCards"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternatif</th>
+                <th id="weightedHead0">Kamera (w × x')</th>
+                <th id="weightedHead1">Baterai (w × x')</th>
+                <th id="weightedHead2">Layar (w × x')</th>
+                <th>Nilai Akhir (Vᵢ)</th>
+                <th>Visual</th>
+                <th>Peringkat</th>
+              </tr>
+            </thead>
+            <tbody id="rankBody">
+              <tr>
+                <td colspan="7" style="color: var(--muted)">
+                  Hasil perankingan akan muncul setelah tombol
+                  <b>Hitung SAW</b> diklik.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="detail-grid" id="weightedDetails"></div>
+        <div class="conclusion" id="conclusionBox" style="display: none"></div>
+      </section>
+
+      <!-- Langkah 6: VIKOR -->
+      <section class="card">
+        <div class="heading">
+          <span class="step vikor-accent">6</span>
+          <h2>Perhitungan Metode VIKOR dan Perankingan</h2>
+        </div>
+        <p class="desc">
+          VIKOR menggunakan alternatif, kriteria, bobot, jenis kriteria, dan
+          matriks keputusan yang sama dengan SAW. Jadi, setiap perubahan data
+          akan memengaruhi hasil kedua metode setelah tombol Hitung SAW &amp;
+          VIKOR ditekan.
+        </p>
+
+        <div class="grid3">
+          <div class="field">
+            <label for="vikorV">Nilai strategi kompromi (v)</label>
+            <input
+              id="vikorV"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.50"
+            />
+          </div>
+          <div class="field">
+            <label>Arti nilai v</label>
+            <input value="0,50 = keseimbangan S dan R" readonly />
+          </div>
+          <div class="field">
+            <label>Urutan peringkat VIKOR</label>
+            <input value="Nilai Q terkecil = peringkat terbaik" readonly />
+          </div>
+        </div>
+
+        <div class="formula" style="margin-top: 14px">
+          <div class="formula-item">
+            <span class="formula-label vikor-accent">Sᵢ</span>
+            <span>Σ wⱼ × dᵢⱼ</span>
+          </div>
+          <div class="formula-item">
+            <span class="formula-label vikor-accent">Rᵢ</span>
+            <span>max (wⱼ × dᵢⱼ)</span>
+          </div>
+          <div class="formula-item">
+            <span class="formula-label vikor-accent">Qᵢ</span>
+            <span>v × (Sᵢ − S*)/(S⁻ − S*) + (1 − v) × (Rᵢ − R*)/(R⁻ − R*)</span>
+          </div>
+        </div>
+
+        <div class="method-note">
+          <b>Keterangan:</b> dᵢⱼ adalah jarak setiap nilai terhadap nilai
+          terbaik pada kriteria tersebut. Untuk kriteria Benefit, nilai terbaik
+          adalah nilai maksimum; untuk Cost, nilai terbaik adalah nilai minimum.
+          S menunjukkan ukuran utility, R menunjukkan regret maksimum, sedangkan
+          Q merupakan indeks kompromi. Berbeda dengan SAW, pada VIKOR nilai Q
+          terkecil menempati peringkat pertama.
+        </div>
+
+        <div class="results" id="vikorSummaryCards"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternatif</th>
+                <th>Nilai S</th>
+                <th>Nilai R</th>
+                <th>Nilai Q</th>
+                <th>Visual Q</th>
+                <th>Peringkat VIKOR</th>
+              </tr>
+            </thead>
+            <tbody id="vikorRankBody">
+              <tr>
+                <td colspan="6" style="color: var(--muted)">
+                  Hasil VIKOR akan muncul setelah tombol Hitung SAW &amp; VIKOR
+                  diklik.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="detail-grid" id="vikorDetails"></div>
+        <div
+          class="conclusion"
+          id="vikorConclusion"
+          style="display: none; background: #ecfdf5; color: #115e59"
+        ></div>
+      </section>
+    </main>
+
+    <footer>Sistem Pendukung Keputusan MADM — Metode SAW dan VIKOR</footer>
+
+    <script>
+      // Setiap langkah dapat dibuka atau dilipat secara mandiri.
+      // Membuka satu langkah tidak akan menutup langkah lainnya.
+      function setupPageFolding() {
+        const sections = Array.from(
+          document.querySelectorAll("main > section.card"),
+        );
+
+        sections.forEach((section, index) => {
+          const heading = section.querySelector(":scope > .heading");
+          if (!heading) return;
+
+          section.classList.add("page-fold");
+          const content = document.createElement("div");
+          content.className = "section-content";
+
+          const following = Array.from(section.children).filter(
+            (el) => el !== heading,
+          );
+          following.forEach((el) => content.appendChild(el));
+          section.appendChild(content);
+
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "fold-toggle";
+          toggle.setAttribute("aria-label", "Buka atau kecilkan langkah");
+          toggle.setAttribute("title", "Buka atau kecilkan langkah");
+          toggle.textContent = "⌄";
+          heading.appendChild(toggle);
+
+          const setOpen = (open) => {
+            section.classList.toggle("open", open);
+            content.hidden = !open;
+            heading.setAttribute("aria-expanded", String(open));
+            toggle.setAttribute(
+              "aria-label",
+              open ? "Kecilkan langkah" : "Tampilkan langkah",
+            );
+            toggle.textContent = open ? "⌃" : "⌄";
+          };
+
+          const togglePage = () => {
+            setOpen(content.hidden);
+          };
+
+          toggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+            togglePage();
+          });
+
+          heading.addEventListener("click", (event) => {
+            if (event.target.closest("button")) return;
+            togglePage();
+          });
+
+          heading.setAttribute("role", "button");
+          heading.setAttribute("tabindex", "0");
+          heading.addEventListener("keydown", (event) => {
+            if (event.target !== heading) return;
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              togglePage();
+            }
+          });
+
+          // Langkah pertama terbuka saat website pertama kali dibuka.
+          setOpen(index === 0);
+        });
+
+        document
+          .getElementById("showAllPages")
+          ?.addEventListener("click", () => {
+            sections.forEach((section) => {
+              const content = section.querySelector(
+                ":scope > .section-content",
+              );
+              const heading = section.querySelector(":scope > .heading");
+              if (!content || !heading) return;
+              section.classList.add("open");
+              content.hidden = false;
+              heading.setAttribute("aria-expanded", "true");
+              const toggle = heading.querySelector(".fold-toggle");
+              if (toggle) {
+                toggle.textContent = "⌃";
+                toggle.setAttribute("aria-label", "Kecilkan langkah");
+              }
+            });
+          });
+
+        document
+          .getElementById("foldAllPages")
+          ?.addEventListener("click", () => {
+            sections.forEach((section) => {
+              const content = section.querySelector(
+                ":scope > .section-content",
+              );
+              const heading = section.querySelector(":scope > .heading");
+              if (!content || !heading) return;
+              section.classList.remove("open");
+              content.hidden = true;
+              heading.setAttribute("aria-expanded", "false");
+              const toggle = heading.querySelector(".fold-toggle");
+              if (toggle) {
+                toggle.textContent = "⌄";
+                toggle.setAttribute("aria-label", "Tampilkan langkah");
+              }
+            });
+          });
+      }
+      setupPageFolding();
+
+      const fmt3 = (n) =>
+        Number(n).toLocaleString("id-ID", {
+          minimumFractionDigits: 3,
+          maximumFractionDigits: 3,
+        });
+
+      const fmt4 = (n) =>
+        Number(n).toLocaleString("id-ID", {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4,
+        });
+
+      const fmt2 = (n) =>
+        Number(n).toLocaleString("id-ID", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+
+      function syncNames() {
+        for (let i = 0; i < 3; i++) {
+          const altVal =
+            document.getElementById(`alt${i}`).value.trim() ||
+            `Alternatif ${i + 1}`;
+          document.getElementById(`rowname${i}`).value = altVal;
+
+          const critVal =
+            document.getElementById(`crit${i}`).value.trim() ||
+            `Kriteria ${i + 1}`;
+          document.getElementById(`weightLabel${i}`).textContent =
+            `Bobot ${critVal} (w${i + 1})`;
+          document.getElementById(`head${i}`).textContent = critVal;
+          document.getElementById(`normHead${i}`).textContent =
+            `${critVal} (x')`;
+          document.getElementById(`weightedHead${i}`).textContent =
+            `${critVal} (w × x')`;
+        }
+      }
+
+      function syncRowToAlt(idx) {
+        const rowVal = document.getElementById(`rowname${idx}`).value;
+        document.getElementById(`alt${idx}`).value = rowVal;
+      }
+
+      function checkWeights() {
+        const w = [0, 1, 2].map(
+          (i) => parseFloat(document.getElementById(`w${i}`).value) || 0,
+        );
+        const total = w.reduce((a, b) => a + b, 0);
+        document.getElementById("weightTotal").textContent = fmt2(total);
+        const statusEl = document.getElementById("weightStatus");
+
+        if (Math.abs(total - 1) < 0.0001) {
+          statusEl.textContent = "Bobot sudah sesuai.";
+          statusEl.className = "ok";
+          return true;
+        } else {
+          statusEl.textContent = "Total bobot harus tepat 1,00.";
+          statusEl.className = "error";
+          return false;
+        }
+      }
+
+      function calculateSAW() {
+        const errorEl = document.getElementById("error");
+        errorEl.textContent = "";
+
+        const alts = [0, 1, 2].map(
+          (i) =>
+            document.getElementById(`alt${i}`).value.trim() ||
+            `Alternatif ${i + 1}`,
+        );
+        const crits = [0, 1, 2].map(
+          (j) =>
+            document.getElementById(`crit${j}`).value.trim() ||
+            `Kriteria ${j + 1}`,
+        );
+        const weights = [0, 1, 2].map((j) =>
+          parseFloat(document.getElementById(`w${j}`).value),
+        );
+        const types = [0, 1, 2].map(
+          (j) => document.getElementById(`type${j}`).value,
+        );
+
+        if (weights.some((w) => isNaN(w) || w < 0)) {
+          errorEl.textContent = "Bobot kriteria tidak valid.";
+          return;
+        }
+
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+        if (Math.abs(totalWeight - 1) >= 0.0001) {
+          errorEl.textContent = `Total bobot saat ini ${fmt2(totalWeight)}. Harap sesuaikan agar tepat 1,00.`;
+          return;
+        }
+
+        const matrix = [];
+        for (let i = 0; i < 3; i++) {
+          const row = [];
+          for (let j = 0; j < 3; j++) {
+            const val = parseFloat(document.getElementById(`a${i}${j}`).value);
+            if (isNaN(val) || val <= 0) {
+              errorEl.textContent = `Nilai matriks untuk ${alts[i]} pada kriteria ${crits[j]} harus lebih besar dari 0.`;
+              return;
+            }
+            row.push(val);
+          }
+          matrix.push(row);
+        }
+
+        const colExtremes = [0, 1, 2].map((j) => {
+          const colVals = matrix.map((row) => row[j]);
+          return types[j] === "benefit"
+            ? Math.max(...colVals)
+            : Math.min(...colVals);
+        });
+
+        const normMatrix = matrix.map((row) =>
+          row.map((val, j) =>
+            types[j] === "benefit"
+              ? val / colExtremes[j]
+              : colExtremes[j] / val,
+          ),
+        );
+
+        document.getElementById("normBody").innerHTML = normMatrix
+          .map(
+            (row, i) => `
+            <tr>
+              <td><b>${alts[i]}</b></td>
+              ${row.map((val) => `<td>${fmt3(val)}</td>`).join("")}
+            </tr>`,
+          )
+          .join("");
+
+        document.getElementById("normDetails").innerHTML = alts
+          .map((altName, i) => {
+            const lines = crits
+              .map((critName, j) => {
+                const raw = matrix[i][j];
+                const ext = colExtremes[j];
+                const normVal = normMatrix[i][j];
+                const fracText =
+                  types[j] === "benefit" ? `${raw}/${ext}` : `${ext}/${raw}`;
+                return `<p>${critName} = ${fracText} = <b>${fmt3(normVal)}</b></p>`;
+              })
+              .join("");
+            return `
+              <div class="detail-box">
+                <h3>${altName}</h3>
+                ${lines}
+              </div>`;
+          })
+          .join("");
+
+        const results = normMatrix.map((row, i) => {
+          const weighted = row.map((r, j) => r * weights[j]);
+          const score = weighted.reduce((a, b) => a + b, 0);
+          return {
+            index: i,
+            name: alts[i],
+            normRow: row,
+            weighted,
+            score,
+          };
+        });
+
+        const sorted = [...results].sort((a, b) => b.score - a.score);
+        sorted.forEach((item, idx) => {
+          item.rank = idx + 1;
+        });
+
+        const bestScore = sorted[0].score;
+
+        document.getElementById("summaryCards").innerHTML = sorted
+          .map(
+            (item) => `
+            <div class="result ${item.rank === 1 ? "best" : ""}">
+              <small>Peringkat #${item.rank} — ${item.name}</small>
+              <strong>${fmt4(item.score)}</strong>
+            </div>`,
+          )
+          .join("");
+
+        document.getElementById("rankBody").innerHTML = sorted
+          .map((item) => {
+            const pct = bestScore > 0 ? (item.score / bestScore) * 100 : 0;
+            return `
+              <tr>
+                <td><b>${item.name}</b></td>
+                ${item.weighted.map((wVal) => `<td>${fmt4(wVal)}</td>`).join("")}
+                <td><b>${fmt4(item.score)}</b></td>
+                <td>
+                  <div class="track">
+                    <div class="bar" style="width:${pct.toFixed(1)}%"></div>
+                  </div>
+                </td>
+                <td><span class="rank ${item.rank === 1 ? "top" : ""}">${item.rank}</span></td>
+              </tr>`;
+          })
+          .join("");
+
+        document.getElementById("weightedDetails").innerHTML = results
+          .map((item) => {
+            const terms = item.normRow
+              .map((rVal, j) => `(${fmt3(rVal)} × ${fmt2(weights[j])})`)
+              .join(" + ");
+            const parts = item.weighted.map((wVal) => fmt4(wVal)).join(" + ");
+            return `
+              <div class="detail-box">
+                <h3>${item.name}</h3>
+                <p>${terms}</p>
+                <p>= ${parts}</p>
+                <p><b>= ${fmt4(item.score)}</b></p>
+              </div>`;
+          })
+          .join("");
+
+        const winner = sorted[0];
+        const conclusionBox = document.getElementById("conclusionBox");
+        conclusionBox.style.display = "block";
+        conclusionBox.textContent = `Kesimpulan SAW: Alternatif terbaik adalah "${winner.name}" dengan nilai preferensi akhir sebesar ${fmt4(winner.score)} (Peringkat #1).`;
+
+        // =========================
+        // PERHITUNGAN METODE VIKOR
+        // Menggunakan data input yang sama dengan SAW.
+        // =========================
+        const v = parseFloat(document.getElementById("vikorV").value);
+        if (isNaN(v) || v < 0 || v > 1) {
+          errorEl.textContent =
+            "Nilai strategi kompromi VIKOR (v) harus berada di antara 0 dan 1.";
+          return;
+        }
+
+        // Nilai terbaik dan terburuk setiap kriteria.
+        const bestValues = [0, 1, 2].map((j) => {
+          const col = matrix.map((row) => row[j]);
+          return types[j] === "benefit" ? Math.max(...col) : Math.min(...col);
+        });
+        const worstValues = [0, 1, 2].map((j) => {
+          const col = matrix.map((row) => row[j]);
+          return types[j] === "benefit" ? Math.min(...col) : Math.max(...col);
+        });
+
+        // d_ij = jarak terhadap nilai terbaik, dinormalisasi dengan rentang terbaik-terburuk.
+        const vikorDistances = matrix.map((row) =>
+          row.map((value, j) => {
+            const range = bestValues[j] - worstValues[j];
+            if (Math.abs(range) < 1e-12) return 0;
+            return types[j] === "benefit"
+              ? (bestValues[j] - value) / range
+              : (value - bestValues[j]) / (worstValues[j] - bestValues[j]);
+          }),
+        );
+
+        const vikorBase = vikorDistances.map((row, i) => {
+          const weightedDistances = row.map(
+            (distance, j) => distance * weights[j],
+          );
+          return {
+            index: i,
+            name: alts[i],
+            distances: row,
+            weightedDistances,
+            S: weightedDistances.reduce((sum, value) => sum + value, 0),
+            R: Math.max(...weightedDistances),
+          };
+        });
+
+        const Sstar = Math.min(...vikorBase.map((item) => item.S));
+        const Sminus = Math.max(...vikorBase.map((item) => item.S));
+        const Rstar = Math.min(...vikorBase.map((item) => item.R));
+        const Rminus = Math.max(...vikorBase.map((item) => item.R));
+
+        const vikorResults = vikorBase.map((item) => {
+          const sPart =
+            Math.abs(Sminus - Sstar) < 1e-12
+              ? 0
+              : (item.S - Sstar) / (Sminus - Sstar);
+          const rPart =
+            Math.abs(Rminus - Rstar) < 1e-12
+              ? 0
+              : (item.R - Rstar) / (Rminus - Rstar);
+          return {
+            ...item,
+            sPart,
+            rPart,
+            Q: v * sPart + (1 - v) * rPart,
+          };
+        });
+
+        // VIKOR: Q terkecil adalah alternatif dengan peringkat terbaik.
+        const vikorSorted = [...vikorResults].sort(
+          (a, b) => a.Q - b.Q || a.S - b.S || a.R - b.R,
+        );
+        vikorSorted.forEach((item, idx) => {
+          item.rank = idx + 1;
+        });
+        const maxQ = Math.max(...vikorSorted.map((item) => item.Q));
+        const minQ = Math.min(...vikorSorted.map((item) => item.Q));
+        const qRange = maxQ - minQ;
+
+        document.getElementById("vikorSummaryCards").innerHTML = vikorSorted
+          .map(
+            (item) => `
+          <div class="result vikor-result ${item.rank === 1 ? "vikor-best" : ""}">
+            <small>Peringkat VIKOR #${item.rank} — ${item.name}</small>
+            <strong>${fmt4(item.Q)}</strong>
+            <small>Nilai indeks kompromi (Q)</small>
+          </div>
+        `,
+          )
+          .join("");
+
+        document.getElementById("vikorRankBody").innerHTML = vikorSorted
+          .map((item) => {
+            const pct = qRange < 1e-12 ? 100 : ((maxQ - item.Q) / qRange) * 100;
+            return `
+            <tr>
+              <td><b>${item.name}</b></td>
+              <td>${fmt4(item.S)}</td>
+              <td>${fmt4(item.R)}</td>
+              <td><b>${fmt4(item.Q)}</b></td>
+              <td>
+                <div class="track">
+                  <div class="bar" style="width:${pct.toFixed(1)}%; background:#0f766e"></div>
+                </div>
+              </td>
+              <td><span class="rank ${item.rank === 1 ? "top" : ""}" style="${item.rank === 1 ? "background:#0f766e" : "color:#0f766e;background:#ecfdf5"}">${item.rank}</span></td>
+            </tr>`;
+          })
+          .join("");
+
+        document.getElementById("vikorDetails").innerHTML = vikorResults
+          .map((item) => {
+            const distanceLines = item.distances
+              .map(
+                (distance, j) =>
+                  `<p>${crits[j]}: d = ${fmt4(distance)}; w × d = ${fmt4(item.weightedDistances[j])}</p>`,
+              )
+              .join("");
+            return `
+            <div class="detail-box">
+              <h3>${item.name}</h3>
+              ${distanceLines}
+              <p>S = ${fmt4(item.S)}; R = ${fmt4(item.R)}</p>
+              <p>Q = ${fmt2(v)} × ${fmt4(item.sPart)} + ${fmt2(1 - v)} × ${fmt4(item.rPart)}</p>
+              <p><b>= ${fmt4(item.Q)}</b></p>
+            </div>`;
+          })
+          .join("");
+
+        const vikorWinner = vikorSorted[0];
+        const vikorConclusion = document.getElementById("vikorConclusion");
+        vikorConclusion.style.display = "block";
+        vikorConclusion.textContent =
+          `Kesimpulan VIKOR: Alternatif dengan nilai Q terkecil adalah "${vikorWinner.name}" ` +
+          `dengan Q = ${fmt4(vikorWinner.Q)} (Peringkat #1). Nilai v yang digunakan adalah ${fmt2(v)}. ` +
+          `Periksa juga hasil SAW di atas untuk membandingkan kedua metode.`;
+      }
+
+      function resetExample() {
+        const defaultAlts = ["HP A", "HP B", "HP C"];
+        const defaultCrits = ["Kamera", "Baterai", "Layar"];
+        const defaultWeights = [0.4, 0.3, 0.3];
+        const defaultMatrix = [
+          [8, 7, 9],
+          [7, 9, 8],
+          [9, 6, 7],
+        ];
+
+        for (let i = 0; i < 3; i++) {
+          document.getElementById(`alt${i}`).value = defaultAlts[i];
+          document.getElementById(`crit${i}`).value = defaultCrits[i];
+          document.getElementById(`w${i}`).value = defaultWeights[i];
+          document.getElementById(`type${i}`).value = "benefit";
+          for (let j = 0; j < 3; j++) {
+            document.getElementById(`a${i}${j}`).value = defaultMatrix[i][j];
+          }
+        }
+
+        document.getElementById("error").textContent = "";
+        document.getElementById("vikorV").value = "0.50";
+        syncNames();
+        checkWeights();
+        calculateSAW();
+      }
+
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`alt${i}`).addEventListener("input", syncNames);
+        document
+          .getElementById(`rowname${i}`)
+          .addEventListener("input", () => syncRowToAlt(i));
+        document
+          .getElementById(`crit${i}`)
+          .addEventListener("input", syncNames);
+        document
+          .getElementById(`w${i}`)
+          .addEventListener("input", checkWeights);
+      });
+
+      document
+        .getElementById("calculateBtn")
+        .addEventListener("click", calculateSAW);
+      document.getElementById("vikorV").addEventListener("input", () => {
+        const value = parseFloat(document.getElementById("vikorV").value);
+        if (!isNaN(value) && value >= 0 && value <= 1) {
+          document.getElementById("error").textContent = "";
+        }
+      });
+      document
+        .getElementById("resetBtn")
+        .addEventListener("click", resetExample);
+
+      // Hitung ulang data terbaru sebelum membuka dialog cetak.
+      document.getElementById("printResults").addEventListener("click", () => {
+        calculateSAW();
+        if (document.getElementById("error").textContent.trim()) {
+          alert(
+            "Periksa kembali bobot, matriks keputusan, dan nilai v sebelum mencetak.",
+          );
+          return;
+        }
+        window.print();
+      });
+
+      syncNames();
+      checkWeights();
+    </script>
+  </body>
+</html>
